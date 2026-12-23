@@ -10,8 +10,13 @@ else
 fi
 FWDIR=$(dirname "$FW")
 xcrun swiftc -typecheck -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" $FILES 2>&1 | grep -E "\.swift:[0-9]+:[0-9]+: error:|protocol requires|NSErrorPointer" | head -60 | while IFS= read -r line; do echo "::error::TC $line"; done
-# Manual link attempt to surface linker errors as annotations.
-OUT="$SRCROOT/build/diag-$TARGET_NAME.dylib"
-mkdir -p "$SRCROOT/build"
-xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox $FILES -o "$OUT" 2>&1 | grep -E '^  \"|Undefined symbols' | head -40 | while IFS= read -r line; do echo "::error::LINK $line"; done
+# Manual link attempt (PacketTunnel only) to surface linker errors as annotations.
+if [ "$TARGET_NAME" = "PacketTunnel" ]; then
+  OUT="$SRCROOT/build/diag-$TARGET_NAME.dylib"
+  mkdir -p "$SRCROOT/build"
+  echo "::error::DIAGLINK start FW=$FW"
+  xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox -framework NetworkExtension -framework Network -framework UserNotifications -framework UIKit -framework Security -framework SystemConfiguration -framework CFNetwork -framework CoreFoundation -framework Foundation -lresolv -Xlinker -ObjC $FILES -o "$OUT" > "$SRCROOT/build/diag-link.log" 2>&1
+  echo "::error::DIAGLINK exit=$?"
+  head -80 "$SRCROOT/build/diag-link.log" | while IFS= read -r line; do echo "::error::LINK $line"; done
+fi
 exit 0

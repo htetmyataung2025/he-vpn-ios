@@ -40,6 +40,12 @@ targets:
     dependencies:
       - package: Libbox
         product: Libbox
+      - sdk: NetworkExtension.framework
+      - sdk: Network.framework
+      - sdk: UserNotifications.framework
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: CFNetwork.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hefeature.vpn.ios.PacketTunnel
@@ -50,6 +56,7 @@ targets:
         INFOPLIST_FILE: PacketTunnel/Info.plist
         CODE_SIGN_ENTITLEMENTS: PacketTunnel/PacketTunnel.entitlements
         SKIP_INSTALL: "YES"
+        OTHER_LDFLAGS: "-ObjC -lresolv"
 schemes:
   HEVPN:
     build:
