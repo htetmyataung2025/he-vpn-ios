@@ -29,3 +29,5 @@ A paid Apple Developer account ($99/yr) always includes these entitlements.
 - Libbox calls written against the actual 1.14.10 ObjC headers.
 - UI: Home connect disc, My Keys (paste ss://), Plans + Buy, Telegram link,
   Settings. Top Up / Support / Points / Per-App (impossible on iOS) not included.
+
+Build retry: previous run was cancelled before a macOS runner was acquired (capacity).
