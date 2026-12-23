@@ -27,7 +27,7 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
         return out
     }
 
-    func openTun(_ options: LibboxTunOptionsProtocol?) throws -> Int32 {
+    func openTun(_ options: LibboxTunOptionsProtocol?, ret0_: UnsafeMutablePointer<Int32>?) throws {
         guard let provider, let options else { throw NSError(domain: "HEVPN", code: 2) }
         let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
         settings.mtu = NSNumber(value: options.getMTU())
@@ -73,9 +73,9 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
         provider.setTunnelNetworkSettings(settings) { err in applyError = err; sem.signal() }
         sem.wait()
         if let applyError { throw applyError }
-        if let fd = provider.packetFlow.value(forKeyPath: "socket.fileDescriptor") as? Int32 { return fd }
+        if let fd = provider.packetFlow.value(forKeyPath: "socket.fileDescriptor") as? Int32 { ret0_?.pointee = fd; return }
         let fd = LibboxGetTunnelFileDescriptor()
-        if fd != -1 { return fd }
+        if fd != -1 { ret0_?.pointee = fd; return }
         throw NSError(domain: "HEVPN", code: 3, userInfo: [NSLocalizedDescriptionKey: "Missing tunnel file descriptor"])
     }
 
@@ -137,7 +137,7 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
         if let identifier { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier]) }
     }
     // CommandServerHandler
-    func connectSSHAgent() throws -> Int32 { throw NSError(domain: "HEVPN", code: 6) }
+    func connectSSHAgent(_ ret0_: UnsafeMutablePointer<Int32>?) throws { throw NSError(domain: "HEVPN", code: 6) }
     func serviceStop() throws { provider?.stopService() }
     func serviceReload() throws { throw NSError(domain: "HEVPN", code: 7) }
     func getSystemProxyStatus() throws -> LibboxSystemProxyStatus {
@@ -167,12 +167,12 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
     func closeNeighborMonitor(_ listener: LibboxNeighborUpdateListenerProtocol?) throws {}
     func registerMyInterface(_ name: String?) {}
     func localDNSTransport() -> LibboxLocalDNSTransportProtocol? { nil }
-    func lookupSFTPServer() throws -> String { throw NSError(domain: "HEVPN", code: 10) }
+    func lookupSFTPServer(_ error: NSErrorPointer) -> String { error?.pointee = NSError(domain: "HEVPN", code: 10); return "" }
     func lookupUser(_ username: String?) throws -> LibboxPlatformUser { throw NSError(domain: "HEVPN", code: 11) }
     func openShellSession(_ user: LibboxPlatformUser?, command: String?, environ: LibboxStringIteratorProtocol?,
                           term: String?, rows: Int32, cols: Int32) throws -> LibboxShellSessionProtocol {
         throw NSError(domain: "HEVPN", code: 12)
     }
-    func readSystemSSHHostKey() throws -> String { throw NSError(domain: "HEVPN", code: 13) }
+    func readSystemSSHHostKey(_ error: NSErrorPointer) -> String { error?.pointee = NSError(domain: "HEVPN", code: 13); return "" }
     func tailscaleHostname() -> String { UIDevice.current.name }
 }
