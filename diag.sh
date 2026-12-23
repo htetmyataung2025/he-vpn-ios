@@ -11,6 +11,6 @@ else
   FILES="$SRCROOT/HEVPN/HEVPNApp.swift $SRCROOT/HEVPN/ContentView.swift $SRCROOT/HEVPN/Store.swift $SRCROOT/HEVPN/Backend.swift $SRCROOT/Shared/SSParser.swift $SRCROOT/Shared/ConfigBuilder.swift"
 fi
 FWDIR=$(dirname "$FW")
-xcrun swiftc -typecheck -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" $FILES 2>&1 | head -60 | while IFS= read -r line; do echo "::error::TC $line"; done
+xcrun swiftc -typecheck -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" $FILES 2>&1 | grep -E "error:|DIAG" | head -60 | while IFS= read -r line; do echo "::error::TC $line"; done
 echo "::error::DIAG done $TARGET_NAME"
 exit 0
