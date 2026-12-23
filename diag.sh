@@ -13,6 +13,5 @@ xcrun swiftc -typecheck -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15
 # Manual link attempt to surface linker errors as annotations.
 OUT="$SRCROOT/build/diag-$TARGET_NAME.dylib"
 mkdir -p "$SRCROOT/build"
-xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox $FILES -o "$OUT" 2>&1 | grep -E "error:|Undefined|undefined|ld: " | head -40 | while IFS= read -r line; do echo "::error::LINK $line"; done
-echo "::error::DIAGLINK $TARGET_NAME done"
+xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox $FILES -o "$OUT" 2>&1 | grep -E '^  \"|Undefined symbols' | head -40 | while IFS= read -r line; do echo "::error::LINK $line"; done
 exit 0
