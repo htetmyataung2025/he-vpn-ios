@@ -15,7 +15,7 @@ if [ "$TARGET_NAME" = "PacketTunnel" ]; then
   OUT="$SRCROOT/build/diag-$TARGET_NAME.dylib"
   mkdir -p "$SRCROOT/build"
   echo "::error::DIAGLINK start FW=$FW"
-  xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox -framework NetworkExtension -framework Network -framework UserNotifications -framework UIKit -framework Security -framework SystemConfiguration -framework CFNetwork -framework CoreFoundation -framework Foundation -lresolv -Xlinker -ObjC $FILES -o "$OUT" > "$SRCROOT/build/diag-link.log" 2>&1
+  xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox -framework NetworkExtension -framework Network -framework UserNotifications -framework UIKit -framework Security -framework SystemConfiguration -framework CFNetwork -framework CoreTelephony -framework CoreLocation -framework AVFoundation -framework AudioToolbox -framework CoreMedia -framework CoreVideo -framework QuartzCore -framework CoreGraphics -framework CoreFoundation -framework Foundation -lresolv -Xlinker -ObjC $FILES -o "$OUT" > "$SRCROOT/build/diag-link.log" 2>&1
   echo "::error::DIAGLINK exit=$?"
   head -80 "$SRCROOT/build/diag-link.log" | while IFS= read -r line; do echo "::error::LINK $line"; done
 fi

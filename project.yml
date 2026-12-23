@@ -46,6 +46,15 @@ targets:
       - sdk: Security.framework
       - sdk: SystemConfiguration.framework
       - sdk: CFNetwork.framework
+      - sdk: CoreTelephony.framework
+      - sdk: CoreLocation.framework
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreMedia.framework
+      - sdk: CoreVideo.framework
+      - sdk: QuartzCore.framework
+      - sdk: CoreGraphics.framework
+      - sdk: UIKit.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hefeature.vpn.ios.PacketTunnel
