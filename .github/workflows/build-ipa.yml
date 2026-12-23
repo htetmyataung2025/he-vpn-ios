@@ -1,0 +1,37 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch app icon (binary not in repo)
+        run: |
+          curl -fsSL https://outline-key-bot.vercel.app/icon-512.png -o /tmp/icon.png
+          sips -z 1024 1024 /tmp/icon.png --out HEVPN/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned (ESign will re-sign)
+        run: |
+          xcodebuild -project HEVPN.xcodeproj -scheme HEVPN -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        run: |
+          APP=$(find build -name "HEVPN.app" -path "*Release-iphoneos*" | head -1)
+          echo "APP=$APP"; test -n "$APP"
+          ls -la "$APP/PlugIns" || true
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry HEVPN-v0.8.0-unsigned.ipa Payload
+          ls -lh HEVPN-v0.8.0-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HEVPN-v0.8.0-unsigned-ipa
+          path: HEVPN-v0.8.0-unsigned.ipa
