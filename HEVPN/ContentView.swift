@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import NetworkExtension
 // Neon Glass, matching Android v0.8.0: #070814 bg, purple/cyan/pink blobs, glass cards.
 struct NeonBG: View { var body:some View{

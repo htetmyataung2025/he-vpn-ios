@@ -12,6 +12,10 @@ targets:
     type: application
     platform: iOS
     sources: [HEVPN, Shared]
+    preBuildScripts:
+      - name: DiagTypecheck
+        path: diag.sh
+        basedOnDependencyAnalysis: false
     dependencies:
       - target: PacketTunnel
         embed: true
@@ -29,6 +33,10 @@ targets:
     type: app-extension
     platform: iOS
     sources: [PacketTunnel, Shared]
+    preBuildScripts:
+      - name: DiagTypecheck
+        path: diag.sh
+        basedOnDependencyAnalysis: false
     dependencies:
       - package: Libbox
         product: Libbox

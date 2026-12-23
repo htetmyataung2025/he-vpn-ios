@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import NetworkExtension
 struct VpnKey: Identifiable, Codable, Equatable {
  var id:String = UUID().uuidString; var name:String; var accessKey:String
@@ -94,4 +95,3 @@ struct VpnKey: Identifiable, Codable, Equatable {
   } catch { message="VPN စမရပါ: \(error.localizedDescription)" }
  }
 }
-import UIKit
