@@ -79,8 +79,8 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
         throw NSError(domain: "HEVPN", code: 3, userInfo: [NSLocalizedDescriptionKey: "Missing tunnel file descriptor"])
     }
 
-    func usePlatformAutoDetectInterfaceControl() -> Bool { false }
-    func autoDetectInterfaceControl(_ fd: Int32) throws {}
+    func usePlatformAutoDetectControl() -> Bool { false }
+    func autoDetectControl(_ fd: Int32) throws {}
     func findConnectionOwner(_ ipProtocol: Int32, sourceAddress: String?, sourcePort: Int32,
                              destinationAddress: String?, destinationPort: Int32) throws -> LibboxConnectionOwner {
         throw NSError(domain: "HEVPN", code: 4, userInfo: [NSLocalizedDescriptionKey: "Not implemented"])
@@ -126,7 +126,7 @@ final class PlatformInterface: NSObject, LibboxPlatformInterfaceProtocol, Libbox
         }
         sem.wait(); return result
     }
-    func sendNotification(_ notification: LibboxNotification?) throws {
+    func send(_ notification: LibboxNotification?) throws {
         guard let notification else { return }
         let content = UNMutableNotificationContent()
         content.title = notification.title; content.subtitle = notification.subtitle; content.body = notification.body
