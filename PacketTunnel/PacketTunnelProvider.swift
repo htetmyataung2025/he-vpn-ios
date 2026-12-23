@@ -33,10 +33,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             setup.debug = false
             setup.oomKillerEnabled = true
             setup.crashReportSource = "NetworkExtension"
-            try LibboxSetup(setup)
+            var setupError: NSError?
+            if !LibboxSetup(setup, &setupError) { throw setupError ?? NSError(domain: "HEVPN", code: 20) }
             let platform = PlatformInterface(provider: self)
             self.platform = platform
-            let server = try LibboxNewCommandServer(platform, platform)
+            var serverError: NSError?
+            let server = LibboxNewCommandServer(platform, platform, &serverError)
+            if let serverError { throw serverError }
             commandServer = server
             try server?.start()
             let override = LibboxOverrideOptions()
