@@ -10,4 +10,9 @@ else
 fi
 FWDIR=$(dirname "$FW")
 xcrun swiftc -typecheck -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" $FILES 2>&1 | grep -E "\.swift:[0-9]+:[0-9]+: error:|protocol requires|NSErrorPointer" | head -60 | while IFS= read -r line; do echo "::error::TC $line"; done
+# Manual link attempt to surface linker errors as annotations.
+OUT="$SRCROOT/build/diag-$TARGET_NAME.dylib"
+mkdir -p "$SRCROOT/build"
+xcrun swiftc -emit-library -suppress-warnings -sdk "$SDK" -target arm64-apple-ios15.0 -F "$FWDIR" -framework Libbox $FILES -o "$OUT" 2>&1 | grep -E "error:|Undefined|undefined|ld: " | head -40 | while IFS= read -r line; do echo "::error::LINK $line"; done
+echo "::error::DIAGLINK $TARGET_NAME done"
 exit 0
