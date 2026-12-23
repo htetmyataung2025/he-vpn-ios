@@ -31,3 +31,4 @@ A paid Apple Developer account ($99/yr) always includes these entitlements.
   Settings. Top Up / Support / Points / Per-App (impossible on iOS) not included.
 
 Build retry: previous run was cancelled before a macOS runner was acquired (capacity).
+Build retry 2: runner capacity cancel again.
